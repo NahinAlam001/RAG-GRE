@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, BotMessageSquare, FileQuestion, LogOut, Settings } from 'lucide-react';
+import { BarChart3, BotMessageSquare, FileQuestion, LogOut, Settings, FolderUp } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,7 @@ const navItems = [
   { href: '/tutor', icon: BotMessageSquare, label: 'AI Tutor' },
   { href: '/quiz', icon: FileQuestion, label: 'Quizzes' },
   { href: '/dashboard', icon: BarChart3, label: 'Dashboard' },
+  { href: '/documents', icon: FolderUp, label: 'Documents' },
 ];
 
 export default function SidebarNav() {
