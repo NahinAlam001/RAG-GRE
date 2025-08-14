@@ -5,6 +5,8 @@ import React, { createContext, ReactNode, useContext, useEffect, useState } from
 declare global {
     interface Window {
       MathJax: {
+        config: any;
+        startup: any;
         typeset: () => void;
         typesetPromise: () => Promise<void>;
       };
@@ -21,24 +23,28 @@ export const MathJaxProvider = ({ children }: { children: ReactNode }) => {
     const [isMathJaxReady, setIsMathJaxReady] = useState(false);
 
     useEffect(() => {
+        window.MathJax = {
+          config: {
+            tex: {
+              inlineMath: [['$', '$'], ['\\(', '\\)']],
+              displayMath: [['$$', '$$'], ['\\[', '\\]']],
+              processEscapes: true,
+            },
+            svg: {
+              fontCache: 'global'
+            }
+          },
+          startup: {
+            ready: () => {
+              window.MathJax.startup.defaultReady();
+              setIsMathJaxReady(true);
+            }
+          }
+        } as any;
+    
         const script = document.createElement('script');
         script.src = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js";
         script.async = true;
-        script.onload = () => {
-            window.MathJax = {
-                // @ts-ignore
-                tex: {
-                    inlineMath: [['$', '$'], ['\\(', '\\)']],
-                    displayMath: [['$$', '$$'], ['\\[', '\\]']],
-                    processEscapes: true,
-                },
-                // @ts-ignore
-                svg: {
-                    fontCache: 'global'
-                }
-            };
-            setIsMathJaxReady(true);
-        };
         document.head.appendChild(script);
 
         return () => {
@@ -47,7 +53,7 @@ export const MathJaxProvider = ({ children }: { children: ReactNode }) => {
     }, []);
 
     const typeset = () => {
-        if (isMathJaxReady && window.MathJax) {
+        if (isMathJaxReady && typeof window.MathJax.typesetPromise === 'function') {
             window.MathJax.typesetPromise();
         }
     };
