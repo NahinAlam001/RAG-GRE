@@ -13,13 +13,16 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, BookCheck } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 
 const quizFormSchema = z.object({
   topic: z.string({ required_error: 'Please select a topic.' }),
   difficulty: z.string({ required_error: 'Please select a difficulty.' }),
   numberOfQuestions: z.coerce.number().min(1).max(10),
+  useDocuments: z.boolean(),
 });
 
 const topics = ['Algebra', 'Arithmetic', 'Geometry', 'Data Analysis'];
@@ -36,6 +39,7 @@ export default function QuizPage() {
       topic: 'Algebra',
       difficulty: 'Easy',
       numberOfQuestions: 5,
+      useDocuments: false,
     },
   });
 
@@ -43,7 +47,12 @@ export default function QuizPage() {
     setIsGenerating(true);
     setQuiz(null);
     try {
-      const generatedQuiz = await generateQuizQuestions(values);
+      const input = { ...values, context: '' };
+      if (values.useDocuments) {
+        // TODO: Replace with actual retrieved context from Vector DB
+        input.context = "The primary colors are red, blue, and yellow. Mixing red and yellow makes orange. There are 360 degrees in a circle.";
+      }
+      const generatedQuiz = await generateQuizQuestions(input);
       setQuiz(generatedQuiz);
     } catch (error) {
       console.error('Failed to generate quiz:', error);
@@ -142,6 +151,29 @@ export default function QuizPage() {
                         ))}
                       </RadioGroup>
                       <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="useDocuments"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-base flex items-center gap-2">
+                           <BookCheck />
+                           Use My Documents
+                        </FormLabel>
+                        <p className="text-sm text-muted-foreground">
+                            Generate questions based on your uploaded PDFs.
+                        </p>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
                     </FormItem>
                   )}
                 />

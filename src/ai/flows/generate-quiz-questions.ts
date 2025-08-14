@@ -15,6 +15,7 @@ const GenerateQuizQuestionsInputSchema = z.object({
   topic: z.string().describe('The topic of the quiz questions.'),
   difficulty: z.string().describe('The difficulty level of the quiz questions (e.g., easy, medium, hard).'),
   numberOfQuestions: z.number().describe('The number of questions to generate for the quiz.'),
+  context: z.string().optional().describe('The context from user documents to generate questions from.'),
 });
 export type GenerateQuizQuestionsInput = z.infer<typeof GenerateQuizQuestionsInputSchema>;
 
@@ -45,7 +46,15 @@ Topic: {{{topic}}}
 Difficulty: {{{difficulty}}}
 Number of Questions: {{{numberOfQuestions}}}
 
-Generate {{numberOfQuestions}} quiz questions on the topic of {{topic}} with a difficulty of {{difficulty}}.
+{{#if context}}
+Generate the quiz questions *only* from the following context:
+---
+{{{context}}}
+---
+{{else}}
+Generate the quiz questions from your general knowledge.
+{{/if}}
+
 Each question should have a questionText, answer, and options field.
 `,
 });

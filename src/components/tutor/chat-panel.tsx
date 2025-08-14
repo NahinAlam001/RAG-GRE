@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Sparkles } from 'lucide-react';
+import { Send, Sparkles, BookCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -12,6 +12,8 @@ import type { ChatMessage } from '@/lib/types';
 import { answerGreQuantQuestion } from '@/ai/flows/answer-gre-quant-question';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { Label } from '../ui/label';
+import { Switch } from '../ui/switch';
 
 interface ChatPanelProps {
   setExplanation: (explanation: string | null) => void;
@@ -23,6 +25,7 @@ export default function ChatPanel({ setExplanation, setIsLoading }: ChatPanelPro
     { id: '1', role: 'assistant', content: "Hello! I'm QuantSage. How can I help you with your GRE Quant prep today?" }
   ]);
   const [input, setInput] = useState('');
+  const [useDocuments, setUseDocuments] = useState(false);
   const { appUser } = useAuth();
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -47,7 +50,15 @@ export default function ChatPanel({ setExplanation, setIsLoading }: ChatPanelPro
     setExplanation(null);
 
     try {
-      const result = await answerGreQuantQuestion({ question: input });
+      const questionInput = {
+        question: input,
+        context: '',
+      }
+      if (useDocuments) {
+        // TODO: Implement RAG to retrieve context from uploaded documents.
+        questionInput.context = "The primary colors are red, blue, and yellow. Mixing red and yellow makes orange. There are 360 degrees in a circle.";
+      }
+      const result = await answerGreQuantQuestion(questionInput);
       const assistantMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
@@ -114,7 +125,14 @@ export default function ChatPanel({ setExplanation, setIsLoading }: ChatPanelPro
           ))}
         </div>
       </ScrollArea>
-      <div className="border-t p-4">
+      <div className="border-t p-4 space-y-4">
+        <div className="flex items-center space-x-2">
+            <Switch id="use-documents" checked={useDocuments} onCheckedChange={setUseDocuments} />
+            <Label htmlFor="use-documents" className="flex items-center gap-2">
+                <BookCheck className="h-4 w-4" />
+                Use My Documents
+            </Label>
+        </div>
         <form onSubmit={handleSendMessage} className="relative">
           <Textarea
             value={input}
