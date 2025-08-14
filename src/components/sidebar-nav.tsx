@@ -20,7 +20,7 @@ const navItems = [
 
 export default function SidebarNav() {
   const pathname = usePathname();
-  const { user, logout } = useAuth();
+  const { appUser, logout } = useAuth();
 
   const getInitials = (name: string | null | undefined) => {
     if (!name) return 'U';
@@ -54,12 +54,12 @@ export default function SidebarNav() {
             <Button variant="ghost" className="h-auto w-full justify-start p-2">
                  <div className="flex items-center gap-3">
                     <Avatar className="h-9 w-9">
-                        <AvatarImage src={user?.photoURL || ''} alt={user?.displayName || 'User'} />
-                        <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
+                        <AvatarImage src={appUser?.photoURL || ''} alt={appUser?.displayName || 'User'} />
+                        <AvatarFallback>{getInitials(appUser?.displayName)}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col items-start">
-                        <p className="font-medium">{user?.displayName || 'User'}</p>
-                        <p className="text-xs text-muted-foreground">{user?.email}</p>
+                        <p className="font-medium">{appUser?.displayName || 'User'}</p>
+                        <p className="text-xs text-muted-foreground">{appUser?.email}</p>
                     </div>
                 </div>
             </Button>
@@ -67,9 +67,9 @@ export default function SidebarNav() {
         <DropdownMenuContent className="w-56" align="end" forceMount>
             <DropdownMenuLabel className="font-normal">
                 <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">{user?.displayName}</p>
+                    <p className="text-sm font-medium leading-none">{appUser?.displayName}</p>
                     <p className="text-xs leading-none text-muted-foreground">
-                    {user?.email}
+                    {appUser?.email}
                     </p>
                 </div>
             </DropdownMenuLabel>

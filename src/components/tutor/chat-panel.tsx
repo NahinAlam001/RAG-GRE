@@ -23,7 +23,7 @@ export default function ChatPanel({ setExplanation, setIsLoading }: ChatPanelPro
     { id: '1', role: 'assistant', content: "Hello! I'm QuantSage. How can I help you with your GRE Quant prep today?" }
   ]);
   const [input, setInput] = useState('');
-  const { user } = useAuth();
+  const { appUser } = useAuth();
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
@@ -104,10 +104,10 @@ export default function ChatPanel({ setExplanation, setIsLoading }: ChatPanelPro
                 <p>{message.role === 'assistant' ? 'See explanation in workspace.' : message.content}</p>
                  {message.role === 'system' && <p className="text-destructive-foreground">{message.content}</p>}
               </div>
-              {message.role === 'user' && user && (
+              {message.role === 'user' && appUser && (
                 <Avatar className="h-8 w-8">
-                  <AvatarImage src={user.photoURL ?? ''} />
-                  <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
+                  <AvatarImage src={appUser.photoURL ?? ''} />
+                  <AvatarFallback>{getInitials(appUser.displayName)}</AvatarFallback>
                 </Avatar>
               )}
             </div>

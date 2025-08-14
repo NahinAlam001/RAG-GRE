@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Icons } from "@/components/icons";
 import { Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 const signupSchema = z.object({
   name: z.string().min(1, { message: "Name is required." }),
@@ -21,6 +22,7 @@ const signupSchema = z.object({
 
 export default function SignupPage() {
   const { signup, googleSignIn, loading } = useAuth();
+  const { toast } = useToast();
   
   const form = useForm<z.infer<typeof signupSchema>>({
     resolver: zodResolver(signupSchema),
@@ -31,9 +33,29 @@ export default function SignupPage() {
     },
   });
 
-  const onSubmit = (values: z.infer<typeof signupSchema>) => {
-    signup(values.email, values.name);
+  const onSubmit = async (values: z.infer<typeof signupSchema>) => {
+    try {
+        await signup(values.email, values.password, values.name);
+    } catch (error: any) {
+        toast({
+            variant: "destructive",
+            title: "Sign Up Failed",
+            description: error.message || "There was an error creating your account. Please try again.",
+        })
+    }
   };
+
+  const handleGoogleSignIn = async () => {
+    try {
+        await googleSignIn();
+    } catch (error: any) {
+        toast({
+            variant: "destructive",
+            title: "Google Sign-In Failed",
+            description: error.message || "Could not sign in with Google. Please try again.",
+        });
+    }
+  }
 
   return (
     <Card>
@@ -101,7 +123,8 @@ export default function SignupPage() {
             </span>
           </div>
         </div>
-        <Button variant="outline" className="w-full" onClick={googleSignIn} disabled={loading}>
+        <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={loading}>
+          {loading && form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           <Icons.google className="mr-2 h-4 w-4" />
           Google
         </Button>

@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Icons } from "@/components/icons";
 import { Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -20,6 +21,7 @@ const loginSchema = z.object({
 
 export default function LoginPage() {
   const { login, googleSignIn, loading } = useAuth();
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -29,10 +31,30 @@ export default function LoginPage() {
     },
   });
 
-  const onSubmit = (values: z.infer<typeof loginSchema>) => {
-    login(values.email);
+  const onSubmit = async (values: z.infer<typeof loginSchema>) => {
+    try {
+        await login(values.email, values.password);
+    } catch (error: any) {
+        toast({
+            variant: "destructive",
+            title: "Authentication Failed",
+            description: error.message || "There was an error logging in. Please check your credentials and try again.",
+        })
+    }
   };
   
+  const handleGoogleSignIn = async () => {
+    try {
+        await googleSignIn();
+    } catch (error: any) {
+        toast({
+            variant: "destructive",
+            title: "Google Sign-In Failed",
+            description: error.message || "Could not sign in with Google. Please try again.",
+        });
+    }
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -86,7 +108,8 @@ export default function LoginPage() {
             </span>
           </div>
         </div>
-        <Button variant="outline" className="w-full" onClick={googleSignIn} disabled={loading}>
+        <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={loading}>
+          {loading && form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           <Icons.google className="mr-2 h-4 w-4" />
           Google
         </Button>
