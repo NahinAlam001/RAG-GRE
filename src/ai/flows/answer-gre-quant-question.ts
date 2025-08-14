@@ -10,10 +10,11 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {pdfRetriever} from './rag';
+import {Document} from 'genkit/experimental';
 
 const AnswerGreQuantQuestionInputSchema = z.object({
   question: z.string().describe('The GRE quantitative reasoning question to answer.'),
-  context: z.string().optional().describe('Relevant context retrieved from a vector database.'),
 });
 export type AnswerGreQuantQuestionInput = z.infer<typeof AnswerGreQuantQuestionInputSchema>;
 
@@ -28,18 +29,17 @@ export async function answerGreQuantQuestion(input: AnswerGreQuantQuestionInput)
 
 const prompt = ai.definePrompt({
   name: 'answerGreQuantQuestionPrompt',
-  input: {schema: AnswerGreQuantQuestionInputSchema},
+  input: {schema: z.object({
+    question: z.string(),
+    context: z.string(),
+  })},
   output: {schema: AnswerGreQuantQuestionOutputSchema},
   prompt: `You are a GRE quantitative reasoning tutor. Your goal is to provide clear and concise explanations to students so that they may understand the underlying concepts and improve their problem-solving skills.
 
   Answer the following question: {{{question}}}
 
-  Use the following context if relevant:
-  {{#if context}}
+  Use the following context from the GRE formula book to help answer the question:
   {{{context}}}
-  {{else}}
-  No context provided.
-  {{/if}}
   `,
 });
 
@@ -49,9 +49,15 @@ const answerGreQuantQuestionFlow = ai.defineFlow(
     inputSchema: AnswerGreQuantQuestionInputSchema,
     outputSchema: AnswerGreQuantQuestionOutputSchema,
   },
-  async input => {
-    // TODO: Implement RAG to retrieve context from uploaded documents.
-    const {output} = await prompt(input);
+  async (input) => {
+    const docs = await pdfRetriever.run(input.question);
+    
+    const context = docs.map(doc => doc.content[0].text).join('\n');
+
+    const {output} = await prompt({
+        question: input.question,
+        context: context,
+    });
     return output!;
   }
 );
